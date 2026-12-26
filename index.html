@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>PROJECT 2027 MANAGER</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#697386;--line:#e5e9f0;--navy:#142238;--accent:#2463eb;--green:#168653;--red:#c24141;--soft:#eef3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif}
+header{background:var(--navy);color:#fff;padding:24px 18px 18px}header .eyebrow{font-size:11px;letter-spacing:1.5px;color:#a9bbd6;font-weight:700}header h1{font-size:25px;margin:7px 0 4px}header p{margin:0;color:#c7d2e2;font-size:13px}
+main{max-width:850px;margin:auto;padding:14px 14px 90px}.monthbar{display:flex;align-items:center;gap:10px;margin:0 0 14px}.monthbar label{font-size:13px;color:var(--muted);font-weight:700}.monthbar input{max-width:175px}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--ink);outline:none}textarea{min-height:90px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin-top:6px;letter-spacing:-.5px}.green{color:var(--green)}.red{color:var(--red)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+nav button{border:0;border-radius:10px;background:#e8ecf3;color:#536075;padding:10px 2px;font-size:11px;font-weight:700}nav button.active{background:var(--navy);color:#fff}
+h2{font-size:18px;margin:3px 0 13px}h3{font-size:14px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.field{margin:10px 0}.field label{display:block;font-size:12px;font-weight:700;color:#536075;margin:0 0 6px}
+button.primary{border:0;background:var(--accent);color:#fff;padding:12px 15px;border-radius:11px;font-weight:700;width:100%;margin-top:8px}
+button.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 12px;border-radius:10px;font-size:12px;font-weight:700}
+button.danger{border:1px solid #f1d5d5;background:#fff;color:var(--red);padding:7px 10px;border-radius:9px;font-size:11px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.listitem{padding:12px 0;border-top:1px solid var(--line)}.listitem:first-child{border-top:0}.pill{display:inline-block;background:var(--soft);color:#3157a4;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:700}
+.progress{height:9px;background:#e9edf3;border-radius:99px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;background:var(--green);border-radius:99px}
+.goal{padding:12px 0;border-top:1px solid var(--line)}.goal:first-child{border-top:0}.goal input{max-width:75px;padding:8px;text-align:center}
+.hidden{display:none!important}.empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 6px}
+footer{text-align:center;color:#8992a2;font-size:11px;padding:12px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}main{padding-top:22px}header{padding-left:max(22px,calc((100% - 810px)/2))}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">PERSONAL MANAGEMENT SYSTEM · 2027</div><h1>PROJECT 2027</h1><p>기록하고, 측정하고, 다음 행동을 결정한다.</p></header>
+<main>
+  <div class="monthbar"><label for="month">조회 월</label><input id="month" type="month" value="2027-01"></div>
+  <nav>
+    <button class="active" data-tab="home">홈</button><button data-tab="daily">하루 기록</button><button data-tab="finance">재정</button><button data-tab="goals">월간 목표</button><button data-tab="review">월간 평가</button>
+  </nav>
+
+  <section id="home">
+    <div class="grid">
+      <div class="stat"><small>이번 달 수입</small><strong id="sIncome" class="green">0원</strong></div>
+      <div class="stat"><small>이번 달 지출</small><strong id="sExpense">0원</strong></div>
+      <div class="stat"><small>현금흐름</small><strong id="sBalance">0원</strong></div>
+      <div class="stat"><small>일일 기록 평균</small><strong id="sRating">-</strong></div>
+    </div>
+    <div class="panel"><h2>이번 달 목표 진행률</h2><div class="row"><strong id="goalPercent">0%</strong><span class="muted" id="goalCount">0 / 0 완료</span></div><div class="progress"><span id="goalBar" style="width:0%"></span></div><p class="muted">목표는 월간 목표 메뉴에서 설정하고, 실제 완료 횟수를 갱신해.</p></div>
+    <div class="panel"><h2>최근 활동</h2><div id="recent"></div></div>
+    <div class="panel"><h2>오늘의 운영 원칙</h2><p class="muted">계획한 시간보다 실제 결과를 기록한다. 달성하지 못한 목표는 이유를 적고 다음 행동을 작게 바꾼다.</p></div>
+  </section>
+
+  <section id="daily" class="hidden">
+    <div class="panel"><h2>하루 활동 기록</h2>
+      <div class="field"><label>날짜</label><input id="dDate" type="date" value="2027-01-01"></div>
+      <div class="field"><label>분야</label><select id="dCategory"><option>학업·전공</option><option>영어</option><option>컴퓨터·데이터</option><option>창업</option><option>취업 준비</option><option>아르바이트</option><option>운동·건강</option><option>개인 생활</option></select></div>
+      <div class="field"><label>활동 내용</label><input id="dTitle" placeholder="예: 전공 강의 복습"></div>
+      <div class="field"><label>투입 시간 (시간)</label><input id="dHours" type="number" min="0" step="0.25" placeholder="예: 1.5"></div>
+      <div class="field"><label>자기 평가 (1~5)</label><select id="dRating"><option value="5">5 - 매우 좋음</option><option value="4">4 - 좋음</option><option value="3" selected>3 - 보통</option><option value="2">2 - 부족</option><option value="1">1 - 매우 부족</option></select></div>
+      <div class="field"><label>결과 / 배운 점 / 부족했던 점</label><textarea id="dNote" placeholder="실제로 무엇을 했고, 결과가 어땠는지 적어줘."></textarea></div>
+      <button class="primary" id="saveDaily">활동 저장</button>
+    </div>
+    <div class="panel"><h2>선택한 달의 활동 기록</h2><div id="dailyList"></div></div>
+  </section>
+
+  <section id="finance" class="hidden">
+    <div class="panel"><h2>수입·지출 입력</h2>
+      <div class="field"><label>날짜</label><input id="fDate" type="date" value="2027-01-01"></div>
+      <div class="field"><label>구분</label><select id="fType"><option value="expense">지출</option><option value="income">수입</option></select></div>
+      <div class="field"><label>항목</label><select id="fCategory"></select></div>
+      <div class="field"><label>금액 (원)</label><input id="fAmount" type="number" min="1" step="1" placeholder="예: 15000"></div>
+      <div class="field"><label>내용</label><input id="fMemo" placeholder="예: 점심 식사 / 아르바이트 급여"></div>
+      <button class="primary" id="saveFinance">거래 저장</button>
+    </div>
+    <div class="panel"><h2>거래 내역</h2><div id="financeList"></div></div>
+  </section>
+
+  <section id="goals" class="hidden">
+    <div class="panel"><h2>월간 목표</h2><p class="muted">횟수로 측정할 수 있는 목표를 설정해. 예: 영어 공부 16회, 창업 고객 인터뷰 4회.</p>
+      <div class="field"><label>목표 이름</label><input id="gName" placeholder="예: 영어 공부"></div>
+      <div class="grid">
+        <div class="field"><label>목표 횟수</label><input id="gTarget" type="number" min="1" value="16"></div>
+        <div class="field"><label>현재 완료</label><input id="gDone" type="number" min="0" value="0"></div>
+      </div>
+      <button class="primary" id="addGoal">목표 추가</button>
+    </div>
+    <div class="panel"><h2>목표 목록</h2><div id="goalList"></div></div>
+  </section>
+
+  <section id="review" class="hidden">
+    <div class="panel"><h2>월간 성과 보고서</h2>
+      <div class="grid">
+        <div class="stat"><small>활동 기록</small><strong id="rDays">0건</strong></div>
+        <div class="stat"><small>평균 자기 평가</small><strong id="rAvg">-</strong></div>
+        <div class="stat"><small>수입</small><strong id="rIncome" class="green">0원</strong></div>
+        <div class="stat"><small>지출</small><strong id="rExpense">0원</strong></div>
+      </div>
+      <div class="field"><label>이번 달 가장 잘한 일</label><textarea id="reviewGood" placeholder="구체적인 결과를 적어줘."></textarea></div>
+      <div class="field"><label>가장 부족했던 점과 원인</label><textarea id="reviewBad" placeholder="핑계가 아니라 원인을 적어줘."></textarea></div>
+      <div class="field"><label>다음 달 바꿀 행동 1~3개</label><textarea id="reviewNext" placeholder="실행할 행동을 구체적으로 적어줘."></textarea></div>
+      <button class="primary" id="saveReview">월간 평가 저장</button>
+      <button class="secondary" id="exportData" style="width:100%;margin-top:9px">전체 데이터 백업 다운로드</button>
+      <button class="secondary" id="exportCsv" style="width:100%;margin-top:9px">거래 내역 CSV 다운로드</button>
+      <div class="field" style="margin-top:16px"><label>백업 파일 복원</label><input id="importFile" type="file" accept=".json,application/json"></div>
+      <p class="muted">평가 기준: 평균 점수는 입력한 자기 평가의 평균일 뿐 객관적인 능력 점수가 아니야. 목표 달성률과 실제 결과를 함께 판단해.</p>
+    </div>
+  </section>
+  <footer>PROJECT 2027 · 데이터는 현재 사용 중인 브라우저에 저장됩니다.</footer>
+</main>
+<script>
+const KEY='project2027_v1';
+let db={daily:[],finance:[],goals:{},reviews:{}};
+const $=id=>document.getElementById(id);
+const won=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
+const month=()=> $('month').value || '2027-01';
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x};}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render();}
+function goals(){return db.goals[month()]||[]}
+function totals(){const f=db.finance.filter(x=>x.date.startsWith(month()));return {inc:f.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),out:f.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0)}}
+function render(){
+ const t=totals(),d=db.daily.filter(x=>x.date.startsWith(month())),g=goals(),target=g.reduce((a,x)=>a+x.target,0),done=g.reduce((a,x)=>a+Math.min(x.done,x.target),0),pct=target?Math.round(done/target*100):0,avg=d.length?d.reduce((a,x)=>a+x.rating,0)/d.length:0;
+ $('sIncome').textContent=won(t.inc);$('sExpense').textContent=won(t.out);$('sBalance').textContent=won(t.inc-t.out);$('sBalance').className=t.inc-t.out>=0?'green':'red';$('sRating').textContent=d.length?(avg.toFixed(1)+'/5'):'-';
+ $('goalPercent').textContent=pct+'%';$('goalCount').textContent=done+' / '+target+' 완료';$('goalBar').style.width=pct+'%';
+ $('recent').innerHTML=d.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(x=>`<div class="listitem"><div class="row"><b>${esc(x.title)}</b><span class="pill">${x.rating}/5점</span></div><div class="muted">${x.date} · ${esc(x.category)} · ${x.hours}시간</div></div>`).join('')||'<div class="empty">아직 기록이 없어. 하루 기록을 추가해 봐.</div>';
+ $('dailyList').innerHTML=d.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="listitem"><div class="row"><b>${esc(x.title)}</b><button class="danger" onclick="del('daily',${x.id})">삭제</button></div><div class="muted">${x.date} · ${esc(x.category)} · ${x.hours}시간 · 평가 ${x.rating}/5</div><p class="muted">${esc(x.note)}</p></div>`).join('')||'<div class="empty">선택한 달의 활동 기록이 없어.</div>';
+ const f=db.finance.filter(x=>x.date.startsWith(month())).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ $('financeList').innerHTML=f.map(x=>`<div class="listitem"><div class="row"><div><b>${esc(x.category)}</b><div class="muted">${x.date} · ${esc(x.memo)}</div></div><div style="text-align:right"><b class="${x.type==='income'?'green':''}">${x.type==='income'?'+':'−'}${won(x.amount)}</b><br><button class="danger" onclick="del('finance',${x.id})">삭제</button></div></div></div>`).join('')||'<div class="empty">거래 내역이 없어.</div>';
+ $('goalList').innerHTML=g.map((x,i)=>`<div class="goal"><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="removeGoal(${i})">삭제</button></div><div class="row" style="margin-top:9px"><span class="muted">목표 ${x.target}회 · 완료 ${x.done}회</span><span class="pill">${Math.min(100,Math.round(x.done/x.target*100))}%</span></div><div class="row" style="margin-top:8px"><button class="secondary" onclick="changeDone(${i},-1)">−</button><button class="secondary" onclick="changeDone(${i},1)">완료 +1</button></div></div>`).join('')||'<div class="empty">이번 달 목표를 추가해.</div>';
+ $('rDays').textContent=d.length+'건';$('rAvg').textContent=d.length?avg.toFixed(1)+'/5':'-';$('rIncome').textContent=won(t.inc);$('rExpense').textContent=won(t.out);
+ const r=db.reviews[month()]||{};$('reviewGood').value=r.good||'';$('reviewBad').value=r.bad||'';$('reviewNext').value=r.next||'';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function del(type,id){db[type]=db[type].filter(x=>x.id!==id);save()}
+function removeGoal(i){const a=goals();a.splice(i,1);db.goals[month()]=a;save()}
+function changeDone(i,n){const a=goals();a[i].done=Math.max(0,Math.min(a[i].target,a[i].done+n));db.goals[month()]=a;save()}
+function updateFinanceOptions(){const income=$('fType').value==='income';$('fCategory').innerHTML=(income?['아르바이트','사업 매출','용돈','장학금','기타 수입']:['식비','교통비','주거비','통신비','학업','사업 비용','저축·투자','의료·생활','기타 지출']).map(x=>`<option>${x}</option>`).join('')}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));}));
+$('month').addEventListener('change',render);
+$('saveDaily').onclick=()=>{if(!$('dTitle').value.trim()){alert('활동 내용을 입력해줘.');return}db.daily.push({id:Date.now(),date:$('dDate').value,category:$('dCategory').value,title:$('dTitle').value.trim(),hours:Math.max(0,Number($('dHours').value)||0),rating:Number($('dRating').value),note:$('dNote').value});$('dTitle').value='';$('dHours').value='';$('dNote').value='';save();alert('활동 기록을 저장했어.')};
+$('fType').onchange=updateFinanceOptions;updateFinanceOptions();
+$('saveFinance').onclick=()=>{const amount=Number($('fAmount').value);if(!amount||amount<=0){alert('금액을 올바르게 입력해줘.');return}db.finance.push({id:Date.now(),date:$('fDate').value,type:$('fType').value,category:$('fCategory').value,amount,memo:$('fMemo').value});$('fAmount').value='';$('fMemo').value='';save();alert('거래를 저장했어.')};
+$('addGoal').onclick=()=>{const name=$('gName').value.trim(),target=Number($('gTarget').value),done=Number($('gDone').value)||0;if(!name||target<1||done<0){alert('목표 이름과 횟수를 확인해줘.');return}(db.goals[month()]??=[]).push({name,target,done:Math.min(done,target)});$('gName').value='';save()};
+$('saveReview').onclick=()=>{db.reviews[month()]={good:$('reviewGood').value,bad:$('reviewBad').value,next:$('reviewNext').value};save();alert('월간 평가를 저장했어.')};
+$('exportData').onclick=()=>download('project2027-backup.json',JSON.stringify(db,null,2),'application/json');
+$('exportCsv').onclick=()=>{const rows=[['날짜','구분','항목','금액','내용'],...db.finance.map(x=>[x.date,x.type==='income'?'수입':'지출',x.category,x.amount,x.memo])];download('project2027-finance.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8')};
+function download(name,data,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const x=JSON.parse(await file.text());if(!x||!Array.isArray(x.daily)||!Array.isArray(x.finance))throw Error();if(!confirm('현재 기록을 백업 파일 내용으로 교체할까?'))return;db={daily:x.daily,finance:x.finance,goals:x.goals||{},reviews:x.reviews||{}};save();alert('복원이 완료됐어.')}catch(err){alert('올바른 PROJECT 2027 백업 파일이 아니야.')}e.target.value=''};
+load();render();
+</script>
+</body>
+</html>
